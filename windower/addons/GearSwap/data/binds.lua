@@ -1,4 +1,8 @@
--- Number-row keybinds shared by the job files (replaces in-game macros).
+-- Shared keybinds for the job files.
+-- Ctrl/Alt 1-0 and Ctrl/Alt+Shift 1-0 belong to the in-game macro book
+-- (run the current set, or switch sets). This file does not bind them.
+-- keylabels reads that book and describes the set that is selected.
+-- F-keys and Ctrl+Alt stay GearSwap binds; they are not on the macro bar.
 -- Job files: include('binds.lua'), set_binds(rows) in get_sets, clear_binds() in file_unload,
 -- and `if binds_command(command) then return end` at the top of self_command.
 -- Defines sub_job_change, so job files must not define their own.
@@ -8,6 +12,8 @@
 -- Entries above the current level are left unbound until //gs c binds re-runs.
 
 local KEYS = {'1', '2', '3', '4', '5', '6', '7', '8', '9', '0'}
+-- The game owns these: Ctrl/Alt run the current set, and adding Shift picks a set.
+local GAME_BAR = { ['^'] = true, ['!'] = true, ['~^'] = true, ['~!'] = true }
 local MODS = {
     {'^', 'Ctrl'},
     {'!', 'Alt'},
@@ -213,8 +219,8 @@ local SUB_ROWS = {
     THF = {
         {'SA', 'input /ja "Sneak Attack" <me>', 15},
         {'TA', 'input /ja "Trick Attack" <me>', 30},
-        {'SA Evisc', 'gs c saevisc', 15},
-        {'TA Evisc', 'gs c taevisc', 30},
+        {'SA Evisc', 'input /ja "Sneak Attack" <me>; wait 1; input /ws "Evisceration" <t>', 15},
+        {'TA Evisc', 'input /ja "Trick Attack" <me>; wait 1; input /ws "Evisceration" <t>', 30},
         {'Steal', 'input /ja "Steal" <t>', 5},
         {'Mug', 'input /ja "Mug" <t>', 35},
         {'Flee', 'input /ja "Flee" <me>', 25},
@@ -235,7 +241,7 @@ local SUB_ROWS = {
     },
     -- Subjob cap is 49. Matches THF/DNC book 1 Ctrl. Building (50+) needs Dancer main.
     DNC = {
-        {'Box Step', 'input /ja "Box Step" <t>', 23},
+        {'Box Step', 'input /ja "Box Step" <t>', 30},
         {'Quickstep', 'input /ja "Quickstep" <t>', 20},
         {'Haste Samba', 'input /ja "Haste Samba" <me>', 45},
         {'Stutter Step', 'input /ja "Stutter Step" <t>', 40},
@@ -265,10 +271,8 @@ local RINGS = {
     warp = 'Warp Ring',
 }
 
-local CHAINS = {
-    saevisc = 'input /ja "Sneak Attack" <me>; wait 1; input /ws "Evisceration" <t>',
-    taevisc = 'input /ja "Trick Attack" <me>; wait 1; input /ws "Evisceration" <t>',
-}
+-- THF main handles saevisc/taevisc in THF.lua. This table is ring swaps.
+local CHAINS = {}
 -- GearSwap re-equips after every action, so the ring slot is locked until the use goes off.
 for cmd, ring in pairs(RINGS) do
     CHAINS[cmd] = 'gs disable ring1; input /equip ring1 "'..ring..'"; wait 11; input /item "'..ring..'" <me>; wait 3; gs enable ring1; gs c regear'
@@ -336,12 +340,24 @@ end
 -- drop half the overlay.
 local defer_kl = false
 
+local function release_macro_bar()
+    for prefix in pairs(GAME_BAR) do
+        for _, key in ipairs(KEYS) do
+            send_command('unbind '..prefix..key)
+        end
+    end
+end
+
 local function bind_rows(rows, lvl, job)
     -- Login reloads the job file before the level packet arrives. A nil
     -- level used to abort get_sets here, which left the overlay empty.
     lvl = tonumber(lvl) or 0
     job = job or ''
+    release_macro_bar()
     for _, mod in ipairs(MODS) do
+        if GAME_BAR[mod[1]] then
+            -- Number row is the in-game book. keylabels describes it.
+        else
         local row = rows[mod[1]]
         if row and row.title then
             local who = row.title
@@ -358,6 +374,7 @@ local function bind_rows(rows, lvl, job)
                 active[key] = label
                 commands[key] = entry[2]
             end
+        end
         end
     end
 end
@@ -394,6 +411,7 @@ local function push_keylabels()
 end
 
 function clear_binds()
+    release_macro_bar()
     for key in pairs(active) do
         send_command('unbind '..key)
     end
@@ -547,6 +565,7 @@ function binds_command(command)
     end
     if command == 'binds' then
         refresh_binds()
+        windower.add_to_chat(207, 'Ctrl/Alt 1-0 run the in-game macro set. Shift+number switches sets.')
         for _, mod in ipairs(MODS) do
             for _, k in ipairs(KEYS) do
                 local label = active[mod[1]..k]

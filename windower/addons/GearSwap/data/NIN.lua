@@ -2,7 +2,7 @@
   Cheeseplate NIN GearSwap - keybinds only, no gear swaps yet
 
   Commands:
-    //gs c binds - rebind for current level and list number-row keys
+    //gs c binds - rebind F-keys. Number row is the in-game macro book.
 ]]
 
 function get_sets()

@@ -1,24 +1,21 @@
 # Keybinds: THF / DNC / NIN
 
-Number-row keybinds replace in-game macros. GearSwap sets them when a job loads and clears them on job change. Source of truth: the `set_binds` tables in `addons/GearSwap/data/THF.lua`, `DNC.lua`, `NIN.lua`, and the shared logic in `binds.lua`.
+Ctrl and Alt plus 1-0 run the **in-game macro book**. The keylabels overlay describes the set that is selected. It does not press those keys.
 
-**Maintained book:** **1 THF/DNC** (set 1 Ctrl = Dancer, Alt = openers; set 2 Ctrl = utility, Alt = Aeolian). Books 2–20 are blank. DNC-main and NIN-main books come back when those jobs hit 99. Regenerate with `python windower/scripts/sync_macro_names.py` (close FFXI first). It writes the repo copy and the Steam client's `FFXINA\SquareEnix\FINAL FANTASY XI\USER\158678d`.
+**Maintained book:** **1 THF/DNC** (set 1 Ctrl = Dancer, Alt = Evisceration openers; set 2 Ctrl = utility, Alt = Exenterator openers). Books 2–20 are blank. DNC-main and NIN-main books come back when those jobs hit 99. Regenerate with `python windower/scripts/sync_macro_names.py` (close FFXI first). It writes the repo copy and the Steam client's `FFXINA\SquareEnix\FINAL FANTASY XI\USER\158678d`.
 
-| Modifier | Use (THF) |
+| Keys | What happens |
 | --- | --- |
-| Ctrl 1-0 | Set 1 Dancer sub row |
-| Alt 1-0 | Set 1 openers + THF tools |
-| Ctrl+Shift 1-0 | Set 2 utility (keyboard) |
-| Alt+Shift 1 | Set 2 Aeolian Edge (keyboard) |
-| Alt+F1 | TP set toggle |
-| Alt+F2 | Idle set toggle (Pants → Idle) |
-| Alt+F3 | Force TH set |
+| Ctrl or Alt + 1-0 | Runs that slot on the current macro set |
+| Ctrl or Alt + Shift + 1-0 | Switches to that set (0 is set 10) |
+| Ctrl or Alt + Up or Down | Cycles macro sets |
+| Alt+F1 | TP set toggle (GearSwap) |
+| Alt+F2 | Idle set toggle (GearSwap) |
+| Alt+F3 | Force TH set (GearSwap) |
 
-In-game: switch to **macro set 2** for the utility palette (same rows). Building Flourish / Chocobo Jig II wait for DNC main (sub cap 49).
+Hold Ctrl or Alt (or a trigger) to see the current set. `//kl refresh` re-reads the book, `//kl page <1-10>` selects a set, and `//kl pos <x> <y>` moves the overlay.
 
-These keys take over the in-game Ctrl/Alt macro palettes. Hold a modifier combo to see its labels in the `keylabels` overlay (`addons/keylabels`, loaded from `scripts/init.txt`); `//kl pos <x> <y>` moves it, and `//kl refresh` re-pulls labels from GearSwap if the overlay comes up empty.
-
-`//gs c binds` re-binds for your current level and prints every key in chat. Run it after leveling: actions above your level stay unbound until then.
+Building Flourish (50), Wild Flourish (60), and Chocobo Jig II wait for Dancer main. Subjob cap is 49. Alt+F1–F3 stay GearSwap binds. Reload with `//gs reload` and `//lua r keylabels`.
 
 Controller uses the native gamepad + in-game Ctrl/Alt books (no padmacros). Hold **LT** for the Ctrl overlay, **RT** for Alt (keylabels only). Keyboard modifiers always win over triggers so the overlay matches the in-game macro bar. LB tap for autorun can stay in the Steam layout when you use it.
 
@@ -26,12 +23,12 @@ Alt+F1–F3 (TP / Idle / TH) are GearSwap binds only — they show in the keylab
 
 ## THF / DNC (book 1)
 
-| Key | Ctrl (Dancer) | Alt (Openers) |
+| Key | Ctrl (Dancer) | Alt (Evisceration) |
 | --- | --- | --- |
 | 1 | Box Step | Evisceration (WS only) |
-| 2 | Quickstep | SA opener (SA → Feint → WS; skip CDs) |
-| 3 | Haste Samba | TA opener (TA → Feint → WS; skip CDs) |
-| 4 | Stutter Step | SATA (SA → TA → Feint → WS; skip CDs) |
+| 2 | Quickstep | SA Evisc (SA → Feint → Evisceration; skip CDs) |
+| 3 | Haste Samba | TA Evisc (TA → Feint → Evisceration; skip CDs) |
+| 4 | Stutter Step | SATA Evisc (SA → TA → Feint → Evisceration; skip CDs) |
 | 5 | Reverse Flourish | Feint |
 | 6 | Violent Flourish | Hide |
 | 7 | Curing Waltz III | Despoil (TH tag) |
@@ -41,20 +38,20 @@ Alt+F1–F3 (TP / Idle / TH) are GearSwap binds only — they show in the keylab
 
 ### Set 2 (utility)
 
-| Key | Ctrl | Alt |
+| Key | Ctrl | Alt (Exenterator) |
 | --- | --- | --- |
-| 1 | Spectral Jig | Aeolian Edge |
-| 2 | Drain Samba II | |
-| 3 | Aspir Samba | |
-| 4 | Assassin's Charge | |
-| 5 | Collaborator (`<stpt>`) | |
+| 1 | Spectral Jig | Exenterator (WS only) |
+| 2 | Drain Samba II | SA Exen (SA → Feint → Exenterator; skip CDs) |
+| 3 | Aspir Samba | TA Exen (TA → Feint → Exenterator; skip CDs) |
+| 4 | Assassin's Charge | SATA Exen (SA → TA → Feint → Exenterator; skip CDs) |
+| 5 | Collaborator (`<stpt>`) | Aeolian Edge |
 | 6 | Accomplice (`<stpt>`) | |
 | 7 | Bully | |
 | 8 | Steal | |
 | 9 | Mug | |
-| 0 | Wild Flourish | |
+| 0 | Larceny | |
 
-Despoil is the JA TH tag on set 1; Alt+F3 still toggles force TH gear when `sets.TP.TH` has real TH pieces (e.g. Chaac Belt). SATA is Alt+4 on set 1 only (not an F-key).
+Despoil is the JA TH tag on set 1; Alt+F3 still toggles force TH gear when `sets.TP.TH` has real TH pieces (e.g. Chaac Belt). Evisceration SATA is Alt+4 on set 1. Exenterator SATA is Alt+4 on set 2. Change to that page from the macro book; Alt+1–4 on set 2 run Exenterator.
 
 ## DNC (deferred)
 

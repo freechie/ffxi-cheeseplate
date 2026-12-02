@@ -17,7 +17,7 @@
     //gs c step        - Quickstep (build finishing moves)
     //gs c reverse     - Reverse Flourish (TP from FM)
     //gs c utsu        - Utsusemi: Ni (Ichi if Ni not ready)
-    //gs c binds       - rebind for current level and list number-row keys
+    //gs c binds       - rebind F-keys. Number row is the in-game macro book.
 
   Binds: Alt+F1 weapons, Alt+F2 waltz, Alt+F3 TP, Alt+F4 Idle, Alt+F5 utsu
   (Haste Samba is Ctrl+2, not on F-keys)
@@ -246,7 +246,7 @@ function get_sets()
             title = 'Steps',
             {'EXP', 'tru exp'},
             {'Haste Samba', 'input /ja "Haste Samba" <me>', 45},
-            {'Box Step', 'input /ja "Box Step" <t>', 23},
+            {'Box Step', 'input /ja "Box Step" <t>', 30},
             {'Quickstep', 'input /ja "Quickstep" <t>', 20},
             {'Feather Step', 'input /ja "Feather Step" <t>', 83},
             {'Stutter Step', 'input /ja "Stutter Step" <t>', 40},

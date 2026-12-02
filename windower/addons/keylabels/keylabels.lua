@@ -1,12 +1,12 @@
 _addon.name = 'keylabels'
 _addon.author = 'Cheeseplate'
-_addon.version = '2.8'
+_addon.version = '3.0'
 _addon.commands = {'keylabels', 'kl'}
 
--- Shows number-row and function-key bind labels while a modifier combo is held.
--- GearSwap feeds: `kl clear`, `kl set <mod> <button> <label>`, `kl title <mod> <title>`.
--- mod is ctrl|alt|cshift|ashift|calt|cast so Windower never sees !1/^1 in send_command.
--- LT/RT on the pad also show Alt/Ctrl pages (overlay only; no macro injection).
+-- Describes the in-game macro set while Ctrl or Alt is held. Those keys run the book.
+-- Ctrl/Alt+Shift+number switches sets; Ctrl/Alt+Up/Down cycles them.
+-- GearSwap still feeds F-key labels: `kl clear`, `kl set <mod> <button> <label>`, `kl title`.
+-- LT/RT on the pad also show the current set (overlay only; no macro injection).
 
 local config = require('config')
 local texts = require('texts')
@@ -22,6 +22,8 @@ local defaults = {
     },
     locked = true,
     layout_version = 0,
+    macro_book = 1,
+    macro_set = 1,
     bg = {alpha = 200, red = 0, green = 0, blue = 0, visible = true},
 }
 local settings = config.load(defaults)
@@ -160,6 +162,235 @@ local MOD_FROM_NAME = {
     ctrl = '^', alt = '!', cshift = '~^', ashift = '~!', calt = '^!', cast = '~^!',
 }
 
+-- In-game book. Ctrl/Alt 1-0 run the current set; Shift+number selects a set.
+local macro_book = tonumber(settings.macro_book) or 1
+local macro_set = tonumber(settings.macro_set) or 1
+local macro_title = ''
+local book_labels = {}
+local book_ready = false
+local user_dir
+local key_held = {}
+
+local MACRO_LINE = 61
+local MACRO_TITLE = 8
+local BAR_KEYS = {'1', '2', '3', '4', '5', '6', '7', '8', '9', '0'}
+-- Main number row. 1 is DIK 2 ... 0 is DIK 11. 0 selects set 10.
+local SET_KEY = {
+    [2] = 1, [3] = 2, [4] = 3, [5] = 4, [6] = 5,
+    [7] = 6, [8] = 7, [9] = 8, [10] = 9, [11] = 10,
+}
+local CONSOLE_DESC = {
+    saopen = 'SA, Feint, then Evisceration',
+    taopen = 'TA, Feint, then Evisceration',
+    sata = 'SA, TA, Feint, then Evisceration',
+    saevisc = 'SA, Feint, then Evisceration',
+    taevisc = 'TA, Feint, then Evisceration',
+    sataevisc = 'SA, TA, Feint, then Evisceration',
+    saexen = 'SA, Feint, then Exenterator',
+    taexen = 'TA, Feint, then Exenterator',
+    sataexen = 'SA, TA, Feint, then Exenterator',
+}
+
+local function cstr(text)
+    local cut = text:find('\0', 1, true)
+    if cut then return text:sub(1, cut - 1) end
+    return text
+end
+
+local function with_slash(path)
+    if not path or path == '' then return nil end
+    local last = path:sub(-1)
+    if last ~= '\\' and last ~= '/' then return path .. '\\' end
+    return path
+end
+
+local function read_file(path)
+    local handle = io.open(path, 'rb')
+    if not handle then return nil end
+    local data = handle:read('*a')
+    handle:close()
+    return data
+end
+
+local function book_title_at(dir, book)
+    local file, index
+    if book <= 20 then
+        file, index = 'mcr.ttl', book
+    else
+        file, index = 'mcr_2.ttl', book - 20
+    end
+    local data = read_file(dir .. file)
+    if not data or #data < 24 + index * 16 then return '' end
+    local off = 24 + (index - 1) * 16
+    return cstr(data:sub(off + 1, off + 16))
+end
+
+local function find_user_dir()
+    if settings.user_dir and windower.file_exists(settings.user_dir .. 'mcr.dat') then
+        return settings.user_dir
+    end
+    local root = with_slash(windower.ffxi_path)
+    if not root then return nil end
+    local names = windower.get_dir(root .. 'USER\\')
+    if not names then return nil end
+    local fallback
+    local named
+    for _, name in pairs(names) do
+        local dir = root .. 'USER\\' .. name .. '\\'
+        if windower.file_exists(dir .. 'mcr.dat') then
+            fallback = fallback or dir
+            local title = book_title_at(dir, 1)
+            if title ~= '' and not title:match('^Book%d+$') then
+                named = named or dir
+                if title == 'THF/DNC' then
+                    named = dir
+                    break
+                end
+            end
+        end
+    end
+    local chosen = named or fallback
+    if chosen then
+        settings.user_dir = chosen
+        config.save(settings)
+    end
+    return chosen
+end
+
+local function set_filename(book, set)
+    local idx = (book - 1) * 10 + (set - 1)
+    if idx == 0 then return 'mcr.dat' end
+    return 'mcr' .. idx .. '.dat'
+end
+
+local function describe_line(line)
+    local cmd = line:match('^/?/?console%s+gs%s+c%s+(%S+)') or line:match('^gs%s+c%s+(%S+)')
+    if cmd then
+        return CONSOLE_DESC[cmd:lower()] or ('gs ' .. cmd)
+    end
+    local equip = line:match('^/equipset%s+(%d+)')
+    if equip then return 'Equip set ' .. equip end
+    local quoted = line:match('^/ja%s+"([^"]+)"')
+        or line:match('^/ws%s+"([^"]+)"')
+        or line:match('^/ma%s+"([^"]+)"')
+        or line:match('^/item%s+"([^"]+)"')
+        or line:match('^/pet%s+"([^"]+)"')
+    if quoted then return quoted end
+    if line == '' then return '' end
+    if #line > 42 then return line:sub(1, 42) end
+    return line
+end
+
+local function remember_macro()
+    settings.macro_book = macro_book
+    settings.macro_set = macro_set
+    config.save(settings)
+end
+
+local function refresh_book()
+    book_labels = {}
+    book_ready = false
+    if not user_dir or not windower.file_exists(user_dir .. 'mcr.dat') then
+        user_dir = find_user_dir()
+    end
+    if not user_dir then return end
+    if macro_book < 1 or macro_book > 40 then macro_book = 1 end
+    if macro_set < 1 or macro_set > 10 then macro_set = 1 end
+    macro_title = book_title_at(user_dir, macro_book)
+    local data = read_file(user_dir .. set_filename(macro_book, macro_set))
+    -- Last macro is 4 bytes shorter than the others, so the file is 7624 bytes.
+    if not data or #data < 7624 then return end
+    for i = 0, 19 do
+        local off = 28 + i * 380
+        local line = cstr(data:sub(off + 1, off + MACRO_LINE))
+        local name = cstr(data:sub(off + 6 * MACRO_LINE + 1, off + 6 * MACRO_LINE + MACRO_TITLE))
+        if name ~= '' then
+            local row = i < 10 and '^' or '!'
+            local key = BAR_KEYS[(i % 10) + 1]
+            local desc = describe_line(line)
+            if desc ~= '' and desc ~= name then
+                book_labels[row .. key] = name .. ' - ' .. desc
+            else
+                book_labels[row .. key] = name
+            end
+        end
+    end
+    book_ready = true
+end
+
+-- Assigned later. Callers run after the file has finished loading.
+local update
+
+local function select_macro_set(n)
+    n = ((n - 1) % 10) + 1
+    if n == macro_set and book_ready then return end
+    macro_set = n
+    remember_macro()
+    refresh_book()
+    shown = false
+    update()
+end
+
+local function select_macro_book(n)
+    n = tonumber(n)
+    if not n or n < 1 or n > 40 or n == macro_book then return end
+    macro_book = n
+    remember_macro()
+    refresh_book()
+    shown = false
+    update()
+end
+
+local function track_macro_text(_, modified)
+    local text = modified or ''
+    for chunk in (text .. ';'):gmatch('(.-);') do
+        local lower = chunk:lower()
+        local book = lower:match('/macro%s+book%s+(%d+)')
+        local set = lower:match('/macro%s+set%s+(%d+)')
+        if book then select_macro_book(tonumber(book)) end
+        if set then select_macro_set(tonumber(set)) end
+    end
+    return modified
+end
+
+local function release_game_macro_keys()
+    local cmds = {}
+    for _, prefix in ipairs({'^', '!', '~^', '~!'}) do
+        for _, key in ipairs(BAR_KEYS) do
+            cmds[#cmds + 1] = 'unbind ' .. prefix .. key
+        end
+    end
+    windower.send_command(table.concat(cmds, ';'))
+end
+
+local function bar_row(prefix)
+    if prefix == '^' or prefix == '~^' then return '^' end
+    if prefix == '!' or prefix == '~!' then return '!' end
+end
+
+local function label_for(prefix, key)
+    if book_ready and not key:match('^f') then
+        local row = bar_row(prefix)
+        if row then return book_labels[row .. key] end
+    end
+    return labels[prefix .. key]
+end
+
+local function heading_text(prefix)
+    local heading = TITLES[prefix] or ''
+    if book_ready and bar_row(prefix) then
+        if macro_title ~= '' then
+            heading = heading .. ': ' .. macro_title .. ' set ' .. macro_set
+        else
+            heading = heading .. ': set ' .. macro_set
+        end
+    elseif titles[prefix] then
+        heading = heading .. ': ' .. titles[prefix]
+    end
+    if pad_view == 'fpad' then heading = heading .. '  + RB' end
+    return heading
+end
+
 local function held(mod)
     for code in pairs(down) do
         if MOD_KEYS[code] == mod then return true end
@@ -174,9 +405,6 @@ local function current_prefix()
     if c then return s and '~^' or '^' end
     if a then return s and '~!' or '!' end
 end
-
--- Forward declare: apply_pad_layer calls update before its definition.
-local update
 
 local function read_pad()
     if not pad_state_path then return nil end
@@ -245,7 +473,7 @@ update = function()
     -- Keyboard wins so the overlay matches the in-game Ctrl/Alt macro bar.
     -- Pad LT/RT only drive the overlay when no keyboard modifier is held.
     local prefix = current_prefix() or forced
-    local sig = (prefix or '')..':'..(pad_view or '')
+    local sig = (prefix or '')..':'..(pad_view or '')..':'..macro_book..':'..macro_set
     if shown ~= false and sig == shown then return end
     shown = sig
 
@@ -253,7 +481,7 @@ update = function()
     local description_lines = {}
     if prefix then
         for _, k in ipairs(KEYS) do
-            local label = labels[prefix..k]
+            local label = label_for(prefix, k)
             local button = button_for(k)
             if label and (not pad_view or button) then
                 local display_key = button and string.format('%-8s', button) or (k:match('^f') and k:upper() or k)
@@ -267,21 +495,15 @@ update = function()
     if #left_lines == 0 then
         left_box:hide()
         description_box:hide()
-        if prefix == '~^!' then
-            local heading = TITLES[prefix]
-            if titles[prefix] then heading = heading..': '..titles[prefix] end
-            if pad_view == 'fpad' then heading = heading..'  + RB' end
-            heading_box:text(heading)
+        if prefix == '~^!' or (book_ready and bar_row(prefix)) then
+            heading_box:text(heading_text(prefix))
             heading_box:show()
         else
             heading_box:hide()
         end
         return
     end
-    local heading = TITLES[prefix]
-    if titles[prefix] then heading = heading..': '..titles[prefix] end
-    if pad_view == 'fpad' then heading = heading..'  + RB' end
-    heading_box:text(heading)
+    heading_box:text(heading_text(prefix))
     left_box:text(table.concat(left_lines, '\n'))
     description_box:text(table.concat(description_lines, '\n'))
     heading_box:show()
@@ -332,26 +554,34 @@ windower.register_event('load', function()
     pad_layer = nil
     shown = false
     start_pad_watcher()
+    release_game_macro_keys()
+    refresh_book()
     if player_ready() then
         gear_loaded = true
         windower.send_command('wait 1; gs c labels')
     end
     if pad_watcher_ok then
-        windower.add_to_chat(207, '[keylabels] v2.9 - hold LT=Ctrl / RT=Alt for overlay (or keyboard mods)')
+        windower.add_to_chat(207, '[keylabels] v3.0 - overlay describes the in-game macro set. Ctrl/Alt run it.')
     else
-        windower.add_to_chat(207, '[keylabels] v2.8 loaded - pad watcher failed; keyboard mods still work')
+        windower.add_to_chat(207, '[keylabels] v3.0 loaded - pad watcher failed. Ctrl/Alt still run the macro book.')
     end
 end)
 
 windower.register_event('login', function()
     settings = config.load(defaults)
+    macro_book = tonumber(settings.macro_book) or 1
+    macro_set = tonumber(settings.macro_set) or 1
+    user_dir = nil
     down = {}
+    key_held = {}
     forced = nil
     pad_view = nil
     labels = {}
     titles = {}
     gear_loaded = false
     rebuild_boxes()
+    release_game_macro_keys()
+    refresh_book()
     kick()
 end)
 
@@ -414,10 +644,40 @@ end)
 windower.register_event('prerender', poll_pad)
 
 windower.register_event('keyboard', function(dik, pressed)
-    if not MOD_KEYS[dik] then return end
-    down[dik] = pressed or nil
-    update()
+    if MOD_KEYS[dik] then
+        local was = down[dik]
+        down[dik] = pressed or nil
+        if pressed and not was and (held('ctrl') or held('alt')) then
+            refresh_book()
+            shown = false
+        end
+        update()
+        return
+    end
+    if not pressed then
+        key_held[dik] = nil
+        return
+    end
+    if key_held[dik] then return end
+    key_held[dik] = true
+    local info_ok, info = pcall(function() return windower.ffxi.get_info() end)
+    if not info_ok or not info or info.chat_open then return end
+    if not (held('ctrl') or held('alt')) then return end
+    -- Shift+number jumps to that set (0 is set 10). Up/Down cycle.
+    -- Down moves to the next set, Up to the previous.
+    if held('shift') then
+        local set = SET_KEY[dik]
+        if set then select_macro_set(set) end
+        return
+    end
+    if dik == 208 then
+        select_macro_set(macro_set + 1)
+    elseif dik == 200 then
+        select_macro_set(macro_set - 1)
+    end
 end)
+
+windower.register_event('outgoing text', track_macro_text)
 
 windower.register_event('addon command', function(cmd, key, ...)
     cmd = cmd and cmd:lower()
@@ -462,14 +722,24 @@ windower.register_event('addon command', function(cmd, key, ...)
         apply_positions()
         save_settings()
         return
+    elseif cmd == 'page' and tonumber(key) then
+        local n = tonumber(key)
+        if n >= 1 and n <= 10 then
+            windower.send_command('input /macro set ' .. n)
+            select_macro_set(n)
+        end
+        return
     elseif cmd == 'refresh' then
+        refresh_book()
+        shown = false
+        update()
         windower.send_command('gs c labels')
         return
     elseif cmd == 'recover' then
         recover(key, (...))
         return
     else
-        windower.add_to_chat(207, 'keylabels: //kl unlock | lock | pos <x> <y> | refresh')
+        windower.add_to_chat(207, 'keylabels: //kl unlock | lock | pos <x> <y> | refresh | page <1-10>')
         return
     end
     shown = false

@@ -202,7 +202,7 @@ DNC = {
     "^": [
         ("EXP", "tru exp"),
         ("Haste Samba", 'input /ja "Haste Samba" <me>', 45),
-        ("Box Step", 'input /ja "Box Step" <t>', 23),
+        ("Box Step", 'input /ja "Box Step" <t>', 30),
         ("Quickstep", 'input /ja "Quickstep" <t>', 20),
         ("Feather Step", 'input /ja "Feather Step" <t>', 83),
         ("Stutter Step", 'input /ja "Stutter Step" <t>', 40),
@@ -267,7 +267,7 @@ DNC = {
 }
 THF = {
     "^": [
-        ("Feint", 'input /ja "Feint" <t>', 75),
+        ("Feint", 'input /ja "Feint" <me>', 75),
         ("Sneak Attack", 'input /ja "Sneak Attack" <me>'),
         ("Trick Attack", 'input /ja "Trick Attack" <me>'),
         ("Bully", 'input /ja "Bully" <t>'),
@@ -402,7 +402,7 @@ SUB = {
         ("Kurayami: Ni", 'input /ma "Kurayami: Ni" <t>', 44),
     ],
     "DNC": [
-        ("Box Step", 'input /ja "Box Step" <t>', 23),
+        ("Box Step", 'input /ja "Box Step" <t>', 30),
         ("Quickstep", 'input /ja "Quickstep" <t>', 20),
         ("Haste Samba", 'input /ja "Haste Samba" <me>', 45),
         ("Animated", 'input /ja "Animated Flourish" <t>', 20),

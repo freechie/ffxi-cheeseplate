@@ -9,14 +9,15 @@
     //gs c toggle TP set
     //gs c toggle Idle set
     //gs c th   - force Treasure Hunter set while engaged
-    //gs c saopen / taopen / sata - openers (skip JAs on recast, then Evisceration)
+    //gs c saevisc / taevisc / sataevisc - Evisceration openers
+    //gs c saexen / taexen / sataexen - Exenterator openers
     //gs c cp   - toggle Aptitude Mantle for the whole fight (on while farming CP)
-    //gs c binds - rebind for current level and list number-row keys
+    //gs c binds - rebind F-keys and list them. Number row is the in-game macro book.
 
-  Macro book 1 = THF/DNC (Ctrl dancer, Alt openers).
+  Macro book 1 = THF/DNC. Ctrl/Alt 1-0 run that book; the overlay only describes it.
 ]]
 
--- Blocks a second press from queuing another Evisceration on top of the first.
+-- Blocks a second press from queuing another weaponskill on top of the first.
 local sata_ready_at = 0
 
 -- Ability recast ids: SA 64, TA 66, Feint 68. Assassin's Charge is its own macro.
@@ -40,8 +41,8 @@ local function has_fight_target()
 end
 
 -- steps: {recast_id, windower input command}
--- Always ends with Evisceration when TP allows. Skips any JA still on recast.
-local function run_opener(label, steps)
+-- Skips any JA still on recast, then uses ws.
+local function run_opener(label, steps, ws)
     if os.clock() < sata_ready_at then
         opener_chat(label..' ignored (chain still running)')
         return
@@ -64,16 +65,50 @@ local function run_opener(label, steps)
             waits = waits + 1
         end
     end
-    parts[#parts + 1] = 'input /ws "Evisceration" <t>'
+    parts[#parts + 1] = 'input /ws "'..ws..'" <t>'
     -- One second per JA + a beat so the WS is not clipped by the next press.
     sata_ready_at = os.clock() + math.max(1.5, waits * 1.2 + 0.5)
     if waits == 0 then
-        opener_chat(label..': WS only (openers on recast)')
+        opener_chat(label..': '..ws..' only (openers on recast)')
     else
-        opener_chat(label..': '..waits..' JA(s) then Evisceration')
+        opener_chat(label..': '..waits..' JA(s) then '..ws)
     end
     windower.send_command(table.concat(parts, '; wait 1.2; '))
 end
+
+local function opener_steps(kind)
+    if kind == 'sa' then
+        return {
+            {RECAST_SA, 'input /ja "Sneak Attack" <me>'},
+            {RECAST_FEINT, 'input /ja "Feint" <me>'},
+        }
+    elseif kind == 'ta' then
+        return {
+            {RECAST_TA, 'input /ja "Trick Attack" <me>'},
+            {RECAST_FEINT, 'input /ja "Feint" <me>'},
+        }
+    elseif kind == 'sata' then
+        return {
+            {RECAST_SA, 'input /ja "Sneak Attack" <me>'},
+            {RECAST_TA, 'input /ja "Trick Attack" <me>'},
+            {RECAST_FEINT, 'input /ja "Feint" <me>'},
+        }
+    end
+    return {}
+end
+
+-- saopen / taopen / sata remain the Evisceration chains.
+local OPENERS = {
+    saevisc = {'SA Evisc', 'sa', 'Evisceration'},
+    taevisc = {'TA Evisc', 'ta', 'Evisceration'},
+    sataevisc = {'SATA Evisc', 'sata', 'Evisceration'},
+    saexen = {'SA Exen', 'sa', 'Exenterator'},
+    taexen = {'TA Exen', 'ta', 'Exenterator'},
+    sataexen = {'SATA Exen', 'sata', 'Exenterator'},
+    saopen = {'SA Evisc', 'sa', 'Evisceration'},
+    taopen = {'TA Evisc', 'ta', 'Evisceration'},
+    sata = {'SATA Evisc', 'sata', 'Evisceration'},
+}
 
 -- On while Job Points are the goal. Both bonuses are checked when the mob dies,
 -- so the mantle and Jubilee Ring stay on idle, engaged, and weaponskills.
@@ -116,21 +151,21 @@ function get_sets()
 
     -- Mummu combat set with Meg legs. Tauret is main (Kaja upgraded).
     -- Shijo path D offhand is capped (TA+2, DW+5, DEX+15).
-    -- Toutatis's Cape is Sneak Attack +10 even before augments.
+    -- Toutatis's Cape: DEX+30, Acc+20/Att+20, WSD+10%. Sneak Attack +10 is innate.
     -- Aptitude Mantle +1 is Capacity Points +30%. CpMode wears it the whole fight.
     -- With CpMode off, Toutatis stays on combat and Aptitude swaps in for the weaponskill.
-    -- WS: Meg Gloves (WSD+5%) and Mummu Kecks (crit) over TP hands/legs.
+    -- WS: Meg Gloves +2 (WSD+7%) and Mummu Kecks +2 (crit) over TP hands/legs.
     -- Enlivened sits on the left when CP mode is off. Jubilee replaces it while CP mode is on.
     -- Vehemence stays the spare. Mummu stays on the right.
     -- Eabani is DW; Belatz Pearl is the spare melee ear.
     local combat = {
         main="Tauret",
         sub="Shijo",
-        head="Mummu Bonnet +1",
+        head="Mummu Bonnet +2",
         body="Mummu Jacket +2",
-        hands="Mummu Wrists +1",
+        hands="Mummu Wrists +2",
         legs="Meg. Chausses +2",
-        feet="Mummu Gamash. +1",
+        feet="Mummu Gamash. +2",
         neck="Dampener's Torque",
         waist="Patentia Sash",
         left_ear="Eabani Earring",
@@ -141,8 +176,8 @@ function get_sets()
     }
 
     local weaponskill = set_combine(combat, {
-        hands="Meg. Gloves +1",
-        legs="Mummu Kecks +1",
+        hands="Meg. Gloves +2",
+        legs="Mummu Kecks +2",
         back="Aptitude Mantle +1",
     })
 
@@ -165,9 +200,10 @@ function get_sets()
     -- No Treasure Hunter piece yet. Chaac Belt replaces the sash when it is available.
     sets.TP.TH = set_combine(combat, {})
 
-    -- Idle macro cycles these. Track Pants +1 are +8% movement and clear feet.
+    -- Idle macro cycles these. Load on Idle; Alt+F2 moves to Pants.
+    -- Track Pants +1 are +8% movement and clear feet.
     -- Engaging puts combat legs and feet back on.
-    Idle_Set_Names = {'Pants', 'Idle'}
+    Idle_Set_Names = {'Idle', 'Pants'}
     sets.Idle = {}
     sets.Idle.Pants = set_combine(combat, {legs="Track Pants +1", feet=empty})
     sets.Idle.Idle = combat
@@ -191,7 +227,7 @@ function get_sets()
         -- Book 1 set 1 Ctrl: Dancer sub.
         ['^'] = {
             title = 'Dancer',
-            {'Box Step', 'input /ja "Box Step" <t>', 23},
+            {'Box Step', 'input /ja "Box Step" <t>', 30},
             {'Quickstep', 'input /ja "Quickstep" <t>', 20},
             {'Haste Samba', 'input /ja "Haste Samba" <me>', 45},
             {'Stutter Step', 'input /ja "Stutter Step" <t>', 40},
@@ -202,21 +238,22 @@ function get_sets()
             {'Divine Waltz', 'input /ja "Divine Waltz" <me>', 25},
             {'Animated', 'input /ja "Animated Flourish" <t>', 20},
         },
-        -- Book 1 set 1 Alt: openers + THF tools. Despoil tags TH.
+        -- Book 1 set 1 Alt: Evisceration openers + THF tools. Despoil tags TH.
         ['!'] = {
-            title = 'Openers',
+            title = 'Evisceration',
             {'Evisceration', 'input /ws "Evisceration" <t>'},
-            {'SA opener', 'gs c saopen'},
-            {'TA opener', 'gs c taopen'},
-            {'SATA', 'gs c sata'},
-            {'Feint', 'input /ja "Feint" <t>', 75},
+            {'SA Evisc', 'gs c saevisc'},
+            {'TA Evisc', 'gs c taevisc'},
+            {'SATA Evisc', 'gs c sataevisc'},
+            {'Feint', 'input /ja "Feint" <me>', 75},
             {'Hide', 'input /ja "Hide" <me>'},
             {'Despoil', 'input /ja "Despoil" <t>'},
             {'Conspirator', 'input /ja "Conspirator" <me>'},
             {'Perfect Dodge', 'input /ja "Perfect Dodge" <me>'},
             {'Flee', 'input /ja "Flee" <me>'},
         },
-        -- Book 1 set 2 Ctrl: utility (DNC overflow + THF JAs). Building/Jig II need DNC main.
+        -- Book 1 set 2 Ctrl: utility. Building Flourish (50), Wild Flourish (60),
+        -- and Chocobo Jig II need Dancer main. Subjob cap is 49.
         ['~^'] = {
             title = 'Utility',
             {'Spectral Jig', 'input /ja "Spectral Jig" <me>', 25},
@@ -227,12 +264,16 @@ function get_sets()
             {'Accomplice', 'input /ja "Accomplice" <stpt>', 65},
             {'Bully', 'input /ja "Bully" <t>', 93},
             {'Steal', 'input /ja "Steal" <t>', 5},
-            {'Mug', 'input /ja "Mug" <t>', 15},
-            {'Wild', 'input /ja "Wild Flourish" <t>', 30},
+            {'Mug', 'input /ja "Mug" <t>', 35},
+            {'Larceny', 'input /ja "Larceny" <t>', 96},
         },
-        -- Book 1 set 2 Alt: spare WS.
+        -- Book 1 set 2 Alt: Exenterator openers, then Aeolian.
         ['~!'] = {
-            title = 'WS 2',
+            title = 'Exenterator',
+            {'Exenterator', 'input /ws "Exenterator" <t>'},
+            {'SA Exen', 'gs c saexen'},
+            {'TA Exen', 'gs c taexen'},
+            {'SATA Exen', 'gs c sataexen'},
             {'Aeolian Edge', 'input /ws "Aeolian Edge" <t>'},
         },
     })
@@ -240,7 +281,7 @@ function get_sets()
     if player.status == 'Engaged' then
         equip(apply_cp(sets.TP.TP))
     else
-        equip(apply_cp(sets.Idle.Idle))
+        equip(apply_cp(sets.Idle[Idle_Set_Names[Idle_Index]]))
     end
 
     send_command('wait 0.5; du blinking self always on')
@@ -364,24 +405,12 @@ function self_command(command)
         if player.status == 'Engaged' then equip_tp() else equip_idle() end
     elseif command == 'regear' then
         if player.status == 'Engaged' then equip_tp() else equip_idle() end
-    elseif command == 'saopen' then
-        -- Stay engaged. Openers skip any JA still cooling, then WS.
-        run_opener('SA opener', {
-            {RECAST_SA, 'input /ja "Sneak Attack" <me>'},
-            {RECAST_FEINT, 'input /ja "Feint" <t>'},
-        })
-    elseif command == 'taopen' then
-        run_opener('TA opener', {
-            {RECAST_TA, 'input /ja "Trick Attack" <me>'},
-            {RECAST_FEINT, 'input /ja "Feint" <t>'},
-        })
-    elseif command == 'sata' then
-        run_opener('SATA', {
-            {RECAST_SA, 'input /ja "Sneak Attack" <me>'},
-            {RECAST_TA, 'input /ja "Trick Attack" <me>'},
-            {RECAST_FEINT, 'input /ja "Feint" <t>'},
-        })
-    elseif command == 'openertest' then
-        opener_chat('opener commands reachable (try //gs c saopen with TP + target)')
+    else
+        local spec = OPENERS[command]
+        if spec then
+            run_opener(spec[1], opener_steps(spec[2]), spec[3])
+        elseif command == 'openertest' then
+            opener_chat('opener commands reachable (try //gs c saevisc or //gs c saexen with TP + target)')
+        end
     end
 end
