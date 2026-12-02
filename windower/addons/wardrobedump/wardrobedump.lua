@@ -48,7 +48,6 @@ end
 -- Returns { {bag_id=, bag_api=, slot=, count=, id=, name=}, ... }
 local function collect_dumps()
     local dumps = {}
-    local sickle_kept = false
 
     for _, api in ipairs(SOURCE_BAGS) do
         if bag_enabled(api) then
@@ -58,14 +57,6 @@ local function collect_dumps()
                     local name = item_name(item.id)
                     local low = name:lower()
                     local keep = keep_set[low]
-
-                    if keep and low == 'lost sickle' then
-                        if sickle_kept then
-                            keep = false
-                        else
-                            sickle_kept = true
-                        end
-                    end
 
                     if not keep then
                         dumps[#dumps + 1] = {
@@ -169,7 +160,6 @@ local function show_keep()
     for _, name in ipairs(names) do
         chat('  '..name)
     end
-    chat('Lost Sickle: keep 1, move extras')
 end
 
 windower.register_event('addon command', function(cmd, ...)

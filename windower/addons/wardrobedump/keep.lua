@@ -1,18 +1,18 @@
 -- Items that stay in wardrobe / wardrobe2.
 -- Names must match res.items English names (abbreviations OK as shown in-game).
--- Lost Sickle is special-cased in the addon: keep 1, move extras.
+-- Every listed name stays, including every Lost Sickle.
 
 return {
     -- THF combat
     'Tauret',
     'Shijo',
-    'Mummu Bonnet +1',
+    'Mummu Bonnet +2',
     'Mummu Jacket +2',
-    'Mummu Wrists +1',
-    'Mummu Kecks +1',
-    'Mummu Gamash. +1',
+    'Mummu Wrists +2',
+    'Mummu Kecks +2',
+    'Mummu Gamash. +2',
     'Meg. Chausses +2',
-    'Meg. Gloves +1',
+    'Meg. Gloves +2',
     "Toutatis's Cape",
     'Patentia Sash',
     'Eabani Earring',
@@ -69,6 +69,9 @@ return {
     -- SAM bridge
     'Heshikiri-hasebe',
     'Sensui',              -- Geas Fete GK; better SAM starter than sparks
+    'Miki. Cuisses',
+    'Savas Jawshan',
+    'Mumeito',             -- level 1 GK; The Sacred Katana trade
 
     -- PUP / NIN / SAM / MNK body (Fleetstalker)
     "Sweller's Harness",
@@ -77,7 +80,7 @@ return {
     'Ihintanto',
     'Koga Hakama',
 
-    -- Other-job AF (keep for later leveling / reforge). Park in Locker.
+    -- Other-job AF. Parked in wardrobe2.
     "Assassin's Bonnet",
     "Assassin's Vest",
     'Argute Bracers',
@@ -101,7 +104,7 @@ return {
     "Warrior's Calligae",
     'Wyrm Greaves',
 
-    -- Relic weapon starters (Dynamis). Park in Locker, not a wardrobe.
+    -- Relic weapon starters. Parked in wardrobe2.
     'Ito',
     'Relic Axe',
     'Relic Bhuj',
@@ -113,7 +116,7 @@ return {
     'Relic Maul',
     'Relic Sword',
 
-    -- Abyssea red-proc weapons (keep one Lost Sickle; extras moved)
+    -- Abyssea red-proc weapons. All Lost Sickles stay.
     'Lost Sickle',
     'Ibushi Shinai',
 
@@ -142,4 +145,27 @@ return {
     'Arke Cosciales',      -- DT legs WAR/PLD/DRG
     'Ark Shield',          -- event exclusive cosmetic (slip 22)
     'Aquarius Subligar',   -- zodiac vanity
+
+    -- Parked in a wardrobe on 24 Nov 2026
+    'Bokwus Gloves',
+    'Moggiebag',
+    'Abyss Cape',
+    'Abyss Gauntlets',
+    'Argute Loafers',
+    "Assassin's Pouln.",
+    "Cleric's Duckbills",
+    "Duelist's Belt",
+    "Duelist's Gloves",
+    "Duelist's Tights",
+    'Hydra Bracers',
+    'Mirage Charuqs',
+    'Monster Belt',
+    'Pantin Tobe',
+    'Penetrating Cape',
+    'Saotome Haidate',
+    "Summoner's Cape",
+    "Summoner's Spats",
+    'Valor Cape',
+    'Valor Leggings',
+    'Wyrm Belt',
 }

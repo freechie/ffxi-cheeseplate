@@ -206,15 +206,10 @@ local function collect_rows()
             if not blocked[key] then
                 add_row(rows, keeper.api, keeper.slot, keeper.id, keeper.count, 1, 'wear')
             end
-        elseif keeper.count > 1 then
-            local key = keeper.api..':'..tostring(keeper.slot)..':'..tostring(keeper.id)
-            if not blocked[key] then
-                add_row(rows, keeper.api, keeper.slot, keeper.id, keeper.count, keeper.count - 1, 'overflow')
-            end
         end
 
         for _, stack in ipairs(sickles) do
-            if stack ~= keeper then
+            if stack ~= keeper and stack.api ~= 'wardrobe' and stack.api ~= 'wardrobe2' then
                 local key = stack.api..':'..tostring(stack.slot)..':'..tostring(stack.id)
                 if not blocked[key] then
                     add_row(rows, stack.api, stack.slot, stack.id, stack.count, stack.count, 'overflow')
@@ -499,12 +494,10 @@ windower.register_event('addon command', function(cmd, ...)
         chat('//bagsort - preview the filing plan')
         chat('//bagsort go - move items. Does not drop, sell, or trade.')
         chat('//bagsort stop - cancel')
-        chat('Wear gear stays in wardrobe 1 or 2.')
-        chat('Artifact and relic pieces go to the locker.')
-        chat('Spare gear goes to the sack.')
-        chat('If those are full, storage then the case.')
-        chat('Warp and the use-rings stay in the inventory.')
-        chat('Currencies go to the satchel.')
+        chat('Wear gear, use-rings, and parked artifact pieces stay in wardrobe 1 or 2.')
+        chat('Relic -1 pieces stay in the locker.')
+        chat('Ninja tools go to the satchel.')
+        chat('Listed spare gear goes to the sack.')
         chat('Unlisted items stay where they are.')
     else
         chat('unknown command. //bagsort help')
