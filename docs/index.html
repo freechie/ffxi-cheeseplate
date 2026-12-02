@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("cheeseplate-theme");
+        var theme = saved === "light" || saved === "dark"
+          ? saved
+          : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
   <title>cheeseplate / asura</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,35 +21,45 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0d16;
-      /* Window Type 3: indigo wash + fine horizontal scanlines */
-      --win-top: rgba(52, 62, 148, 0.92);
-      --win-mid: rgba(30, 38, 104, 0.9);
-      --win-bottom: rgba(12, 16, 48, 0.94);
-      --title: linear-gradient(180deg, #6a6cbc 0%, #4a4e98 45%, #363a7a 100%);
-      --border: rgba(150, 180, 230, 0.4);
-      --border-inner: rgba(18, 22, 52, 0.85);
-      --text: #ffffff;
-      --muted: #c8d0e8;
-      --link: #a8d0ff;
-      --gold: #f0d060;
-      --select: #e08838;
-      --current: #ff9ad8;
-      --max: 920px;
+      color-scheme: dark;
+      --bg: #0c1020;
+      --win: #171e48;
+      --win-border: #9aafd6;
+      --title-a: #646ab0;
+      --title-b: #3c4284;
+      --title-text: #ffffff;
+      --text: #f3f5ff;
+      --muted: #c4cce4;
+      --link: #9ec8ff;
+      --link-hover: #ffffff;
+      --gold: #e6c45a;
+      --select: #e08a38;
+      --current: #f0a4d4;
+      --line: rgba(186, 202, 232, 0.22);
+      --blocked: #f0b090;
+      --shadow: 0 10px 22px rgba(0, 0, 0, 0.32);
+      --max: 880px;
       --pad: 20px;
-      --stripe: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.32) 0px,
-        rgba(0, 0, 0, 0.32) 1px,
-        rgba(255, 255, 255, 0.035) 1px,
-        rgba(255, 255, 255, 0.035) 2px
-      );
-      --win-fill: linear-gradient(
-        180deg,
-        var(--win-top) 0%,
-        var(--win-mid) 42%,
-        var(--win-bottom) 100%
-      );
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #e8dcc6;
+      --win: #f7f1e4;
+      --win-border: #a07c40;
+      --title-a: #d2b06a;
+      --title-b: #a07838;
+      --title-text: #2a2114;
+      --text: #2a2418;
+      --muted: #5c5346;
+      --link: #1a4e88;
+      --link-hover: #123864;
+      --gold: #8a5810;
+      --select: #c25c12;
+      --current: #9a3874;
+      --line: rgba(90, 68, 36, 0.18);
+      --blocked: #9a4420;
+      --shadow: 0 8px 16px rgba(72, 48, 16, 0.1);
     }
 
     * { box-sizing: border-box; }
@@ -54,21 +75,21 @@
       line-height: 1.55;
       color: var(--text);
       background: var(--bg);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
       overflow-x: hidden;
     }
 
     img, svg, video { max-width: 100%; height: auto; }
 
     a { color: var(--link); text-decoration: none; }
-    a:hover { color: #fff; text-decoration: underline; }
+    a:hover { color: var(--link-hover); text-decoration: underline; }
+    code { font-family: inherit; color: var(--select); }
 
     .hero {
       position: relative;
-      min-height: min(82vh, 720px);
+      min-height: 520px;
       display: flex;
       align-items: flex-end;
-      padding: 64px var(--pad) 44px;
+      padding: 168px var(--pad) 28px;
       overflow: hidden;
       isolation: isolate;
     }
@@ -78,8 +99,8 @@
       inset: 0;
       z-index: -1;
       background:
-        linear-gradient(180deg, rgba(11, 13, 22, 0) 0%, rgba(11, 13, 22, 0) 58%, rgba(11, 13, 22, 0.45) 78%, #0b0d16 100%),
-        url("hero.jpg") center top / cover no-repeat;
+        linear-gradient(180deg, transparent 0%, transparent 46%, var(--bg) 94%),
+        url("hero.jpg") center 46% / cover no-repeat;
     }
     .hero-inner {
       width: min(100%, var(--max));
@@ -88,159 +109,152 @@
       justify-content: center;
     }
     .hero-inner > .win {
-      width: fit-content;
-      max-width: 100%;
+      width: min(100%, var(--max));
     }
-    .hero .win-body {
-      text-align: center;
-    }
+    .hero .win-body { text-align: center; }
     .hero h1 {
-      margin: 0 0 6px;
-      font-size: clamp(34px, 7vw, 52px);
+      margin: 0 0 4px;
+      font-size: clamp(28px, 5vw, 40px);
       font-weight: 600;
-      letter-spacing: -0.02em;
+      font-style: italic;
+      letter-spacing: 0.01em;
     }
     .hero p {
       margin: 0 auto;
       color: var(--muted);
-      max-width: 42rem;
+      max-width: 40rem;
     }
     .hero .repo {
-      margin-top: 10px;
-      margin-left: auto;
-      margin-right: auto;
+      margin-top: 8px;
       font-size: 13px;
-      max-width: 36rem;
     }
-    .hero .repo a {
-      color: var(--gold);
-      word-break: break-word;
-    }
-    .hero .repo a:hover { color: #fff; }
-    /* Window Type 3 chrome */
+    .hero .repo a { color: var(--gold); }
+    .hero .repo a:hover { color: var(--link-hover); }
+
     .win {
-      position: relative;
-      background-color: #141a48;
-      background-image: var(--stripe), var(--win-fill);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow:
-        inset 0 1px 0 rgba(190, 210, 255, 0.14),
-        inset 0 0 0 1px var(--border-inner),
-        0 0 28px rgba(70, 100, 190, 0.22),
-        0 12px 32px rgba(0, 0, 0, 0.5);
+      background: var(--win);
+      border: 1px solid var(--win-border);
+      border-radius: 2px;
+      box-shadow: var(--shadow);
       overflow: hidden;
-      backdrop-filter: blur(4px);
     }
     .win-bar {
       display: flex;
       align-items: center;
-      padding: 8px 14px;
-      background: var(--title);
-      border-bottom: 1px solid rgba(150, 180, 230, 0.35);
-      font-size: 16px;
+      gap: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(180deg, var(--title-a), var(--title-b));
+      color: var(--title-text);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 15px;
       font-weight: 600;
       font-style: italic;
-      text-shadow:
-        0 0 1px #000,
-        1px 1px 0 rgba(0, 0, 0, 0.9),
-        -1px 0 0 rgba(0, 0, 0, 0.65);
+    }
+    .win-bar::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      background: var(--gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
     }
     .win-bar a { color: inherit; }
-    .win-bar a:hover { color: var(--gold); text-decoration: none; }
-    .win-body, .panel-pad { padding: 14px 16px 18px; }
-    .panel-pad:has(.note) { padding-bottom: 20px; }
+    .win-bar a:hover { color: var(--select); text-decoration: none; }
+    .win-body, .panel-pad { padding: 12px 14px 14px; }
+
+    .theme-toggle {
+      margin-left: auto;
+      font: inherit;
+      font-size: 13px;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--title-text);
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--title-text) 40%, transparent);
+      padding: 1px 10px;
+      cursor: pointer;
+    }
+    .theme-toggle:hover {
+      color: var(--select);
+      border-color: var(--select);
+    }
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
 
     nav {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
+      gap: 2px 2px;
+      margin-top: 12px;
     }
     nav a {
+      position: relative;
       color: var(--text);
-      border: 1px solid rgba(180, 200, 230, 0.45);
-      background: linear-gradient(180deg, #2c3270, #1c2258);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      min-height: 36px;
+      padding: 4px 12px 4px 16px;
+      min-height: 32px;
       display: inline-flex;
       align-items: center;
+      font-size: 13px;
+    }
+    nav a::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      background: transparent;
+      transform: rotate(45deg);
     }
     nav a:hover {
-      border-color: var(--select);
-      color: var(--gold);
+      color: var(--select);
       text-decoration: none;
-      background: linear-gradient(180deg, #4a3a28, #2e2418);
+    }
+    nav a:hover::before,
+    nav a:focus-visible::before { background: var(--select); }
+    nav a:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
     }
 
     .wrap {
       width: min(100% - (var(--pad) * 2), var(--max));
       margin: 0 auto;
-      padding: 24px 0 56px;
+      padding: 8px 0 48px;
     }
 
-    section { margin-bottom: 34px; }
+    section { margin-bottom: 22px; }
 
     h2 {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin: 0 0 14px;
-      font-size: 26px;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: 16px;
       font-weight: 600;
-      letter-spacing: -0.02em;
+      font-style: italic;
       color: var(--text);
     }
     h2::before {
       content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffe9a0, var(--gold) 55%, #a88420);
-      box-shadow: 0 0 8px rgba(240, 208, 96, 0.55);
+      width: 7px;
+      height: 7px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
       flex: 0 0 auto;
     }
     h2::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, rgba(158, 180, 216, 0.55), transparent);
-      margin-left: 4px;
+      background: var(--line);
     }
-
-    ol.todo {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    ol.todo li {
-      display: grid;
-      grid-template-columns: 1rem 1fr;
-      gap: 10px;
-      padding: 10px 0;
-      border-top: 1px solid rgba(158, 180, 216, 0.16);
-    }
-    ol.todo li:first-child { border-top: 0; padding-top: 0; }
-    ol.todo li:last-child { padding-bottom: 0; }
-    ol.todo li::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      margin-top: 6px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffe9a0, var(--gold) 55%, #a88420);
-      box-shadow: 0 0 6px rgba(240, 208, 96, 0.45);
-    }
-    ol.todo strong {
-      display: block;
-      margin-bottom: 2px;
-    }
-    ol.todo span, .muted { color: var(--muted); }
-    .todo a, .muted a, .panel-pad a { color: var(--link); }
 
     table {
       width: 100%;
@@ -248,24 +262,19 @@
     }
     th, td {
       text-align: left;
-      padding: 10px 8px;
-      border-top: 1px solid rgba(158, 180, 216, 0.16);
+      padding: 8px 8px;
+      border-top: 1px solid var(--line);
       vertical-align: top;
     }
     th {
-      color: #fff;
-      font-size: 16px;
+      color: var(--text);
+      font-size: 14px;
       font-weight: 600;
       font-style: italic;
       border-top: 0;
-      text-shadow:
-        0 0 1px #000,
-        1px 1px 0 rgba(0, 0, 0, 0.9),
-        -1px 0 0 rgba(0, 0, 0, 0.65);
     }
-    .current { color: var(--current); }
-    .current a { color: var(--current); }
-    .current a:hover { color: #ffc2e8; }
+    .current, .current a { color: var(--current); }
+    .current a:hover { color: var(--link-hover); }
     .next { color: var(--gold); font-size: 13px; margin: 0 0 6px; }
     .next a { color: var(--gold); }
     .onward { color: var(--muted); font-size: 13px; }
@@ -278,10 +287,7 @@
       list-style: none;
     }
     .onward summary::-webkit-details-marker { display: none; }
-    .onward summary::before {
-      content: "▸ ";
-      color: var(--select);
-    }
+    .onward summary::before { content: "▸ "; color: var(--select); }
     .onward details[open] > summary::before { content: "▾ "; }
     details.panel > summary.win-bar {
       display: flex;
@@ -289,12 +295,11 @@
       list-style: none;
     }
     details.panel > summary.win-bar::-webkit-details-marker { display: none; }
-    details.panel > summary.win-bar::before { content: none; }
     details.panel > summary.win-bar::after {
       content: "▸";
       margin-left: auto;
       padding-left: 12px;
-      color: var(--select);
+      color: var(--title-text);
       font-style: normal;
     }
     details.panel[open] > summary.win-bar::after { content: "▾"; }
@@ -303,60 +308,17 @@
       outline: 2px solid var(--gold);
       outline-offset: -2px;
     }
-    .onward summary:hover { color: var(--gold); }
+    .onward summary:hover { color: var(--select); }
     .onward .full { margin: 0; line-height: 1.65; }
-    .blocked { color: #ffb080; font-size: 13px; }
-    .blocked a { color: #ffb080; }
-    /* Menu-line copy (Window Settings style: italic white + gold bead) */
-    .note {
-      position: relative;
-      margin: 16px 4px 4px;
-      padding-left: 1.35rem;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 500;
-      font-style: italic;
-      line-height: 1.55;
-      text-shadow:
-        0 0 1px #000,
-        1px 1px 0 #000,
-        -1px 0 0 rgba(0, 0, 0, 0.85),
-        0 -1px 0 rgba(0, 0, 0, 0.7);
-    }
-    .note::before {
-      content: "";
-      position: absolute;
-      left: 2px;
-      top: 0.4em;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 32%, #fff2b0, var(--gold) 52%, #8a6a18);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-    }
-    .note a {
-      color: #fff;
-      text-decoration: underline;
-      text-decoration-color: rgba(255, 255, 255, 0.4);
-      text-underline-offset: 2px;
-    }
-    .note a:hover {
-      color: var(--gold);
-      text-decoration-color: var(--gold);
-    }
+    .blocked, .blocked a { color: var(--blocked); font-size: 13px; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
     .row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(158, 180, 216, 0.14);
+      padding: 4px 0;
+      border-bottom: 1px solid var(--line);
     }
     .row:last-child { border-bottom: 0; }
     .row > span:first-child {
@@ -368,6 +330,7 @@
       font-weight: 600;
       flex: 0 0 auto;
       text-align: right;
+      color: var(--gold);
     }
     .row.hi b { color: var(--current); }
 
@@ -375,8 +338,6 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
-      margin: 0 -4px;
-      padding: 0 4px;
     }
     .table-scroll table { min-width: 640px; }
 
@@ -385,49 +346,24 @@
       grid-template-columns: 1.4rem 1fr;
       gap: 2px 10px;
       padding: 10px 0;
-      border-top: 1px solid rgba(158, 180, 216, 0.16);
+      border-top: 1px solid var(--line);
     }
     .act:first-child { border-top: 0; padding-top: 0; }
     .act:last-child { padding-bottom: 0; }
     .act .n {
       color: var(--select);
       font-weight: 600;
-      line-height: 1.45;
     }
     .act strong { display: block; }
-    .act span, .fine { color: var(--muted); font-size: 13px; }
-    .note {
-      margin: 14px 0 0;
-      padding-top: 12px;
-      border-top: 1px solid rgba(158, 180, 216, 0.16);
-      color: var(--text);
-      font-size: 14px;
-    }
+    .act span, .fine, .muted { color: var(--muted); font-size: 13px; }
     .sub {
       margin: 6px 0 0;
       color: var(--muted);
       font-size: 12px;
-      line-height: 1.4;
-    }
-    .tag {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 0 7px;
-      border: 1px solid rgba(224, 136, 56, 0.7);
-      border-radius: 999px;
-      color: var(--select);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      vertical-align: 2px;
-    }
-    .tag.later {
-      border-color: rgba(200, 208, 232, 0.35);
-      color: var(--muted);
     }
     .spend-item {
-      padding: 12px 0;
-      border-top: 1px solid rgba(158, 180, 216, 0.16);
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
     }
     .spend-item:first-child { border-top: 0; padding-top: 0; }
     .spend-item:last-child { padding-bottom: 0; }
@@ -436,18 +372,19 @@
       color: var(--muted);
       font-size: 13px;
     }
+    .panel.win + .panel.win { margin-top: 10px; }
 
     footer {
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(158, 180, 216, 0.2);
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
       color: var(--muted);
       font-size: 12px;
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
     footer a { color: var(--gold); }
-    footer a:hover { color: #fff; }
+    footer a:hover { color: var(--link-hover); }
 
     .to-top {
       position: fixed;
@@ -457,22 +394,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text);
-      border: 1px solid rgba(180, 200, 230, 0.45);
-      background: linear-gradient(180deg, #2c3270, #1c2258);
-      padding: 10px 14px;
-      border-radius: 999px;
+      color: var(--title-text);
+      background: linear-gradient(180deg, var(--title-a), var(--title-b));
+      border: 1px solid var(--win-border);
+      padding: 8px 12px;
+      border-radius: 2px;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-shadow: inherit;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 8px 20px rgba(0, 0, 0, 0.4);
+      font-style: italic;
+      box-shadow: var(--shadow);
       opacity: 0;
       pointer-events: none;
-      transform: translateY(8px);
-      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease, color 0.15s ease;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .to-top.is-visible {
       opacity: 1;
@@ -480,10 +414,8 @@
       transform: translateY(0);
     }
     .to-top:hover {
-      border-color: var(--select);
-      color: var(--gold);
+      color: var(--select);
       text-decoration: none;
-      background: linear-gradient(180deg, #4a3a28, #2e2418);
     }
     .to-top:focus-visible {
       outline: 2px solid var(--gold);
@@ -491,90 +423,28 @@
     }
 
     @media (max-width: 720px) {
-      :root { --pad: 14px; }
-
+      :root, [data-theme="light"] { --pad: 14px; }
       body { font-size: 13px; }
-
       .hero {
-        min-height: min(70vh, 560px);
-        padding: 48px var(--pad) 28px;
-        align-items: flex-end;
+        min-height: 420px;
+        padding: 132px var(--pad) 18px;
       }
-      .hero::before {
-        background:
-          linear-gradient(180deg, rgba(11, 13, 22, 0.15) 0%, rgba(11, 13, 22, 0.2) 45%, rgba(11, 13, 22, 0.65) 72%, #0b0d16 100%),
-          url("hero.jpg") center top / cover no-repeat;
-      }
-      .hero h1 { font-size: clamp(28px, 9vw, 40px); }
-      .hero .repo { font-size: 12px; }
-
-      .wrap { padding: 16px 0 40px; }
-      section { margin-bottom: 28px; }
-
-      h2 { font-size: 22px; gap: 8px; }
-
-      .win-bar {
-        padding: 7px 12px;
-        font-size: 15px;
-      }
-      .win-body, .panel-pad { padding: 12px; }
-
-      nav { gap: 6px; margin-top: 12px; }
-      nav a {
-        padding: 7px 12px;
-        font-size: 12px;
-        min-height: 40px;
-      }
-
+      .hero h1 { font-size: 28px; }
+      .wrap { padding-bottom: 36px; }
+      .win-body, .panel-pad { padding: 10px 12px 12px; }
+      nav a { padding: 6px 10px 6px 16px; min-height: 36px; }
+      th, td { padding: 8px 6px; font-size: 12px; }
+      .act span, .fine, .spend-item p { font-size: 12px; }
       .to-top {
         right: max(12px, env(safe-area-inset-right, 0px));
         bottom: max(12px, env(safe-area-inset-bottom, 0px));
-        min-height: 44px;
-        min-width: 44px;
-      }
-
-      .grid-2 { grid-template-columns: 1fr; }
-
-      .row {
-        flex-wrap: wrap;
-        gap: 4px 10px;
-      }
-      .row b {
-        width: 100%;
-        text-align: left;
-      }
-
-      .tag {
-        display: inline-block;
-        margin: 2px 0 0 6px;
-        vertical-align: middle;
-      }
-
-      th, td {
-        padding: 8px 6px;
-        font-size: 12px;
-      }
-      th { font-size: 15px; }
-
-      .act { gap: 2px 8px; }
-      .act span, .fine, .spend-item p { font-size: 12px; }
-
-      .table-scroll {
-        margin: 0 -12px;
-        padding: 0 12px;
+        min-height: 40px;
       }
     }
 
-    @media (max-width: 420px) {
-      :root { --pad: 12px; }
-
-      .hero {
-        min-height: min(62vh, 480px);
-        padding: 36px var(--pad) 22px;
-      }
-      .hero-inner > .win { width: 100%; }
-      h2 { font-size: 20px; }
-      nav a { flex: 1 1 calc(50% - 6px); justify-content: center; }
+    @media (max-width: 520px) {
+      .row { flex-wrap: wrap; gap: 2px 10px; }
+      .row b { width: 100%; text-align: left; }
     }
   </style>
 </head>
@@ -584,6 +454,7 @@
       <div class="win">
         <div class="win-bar">
           <span>Status</span>
+          <button type="button" class="theme-toggle" id="theme-toggle">Light</button>
         </div>
         <div class="win-body">
           <h1>Cheeseplate</h1>
@@ -618,12 +489,13 @@
           </div>
           <div class="spend-item">
             <div class="row hi"><span>Priority</span><b>this block</b></div>
-            <p>Stay on Yztargs until about 100 Job Points. When a ring is down: <a href="#gear">Domain Invasion</a> for the Adhemar head if it is up, else one Walk of Echoes clear for Khandroma, else <a href="#ambuscade">Ambuscade Very Easy</a>. Then back to Yztargs. Trust points: INT is 23/60. Hold the 1 point. The next rank costs 3.</p>
+            <p>Stay on the content-level 119 row, and on Yztargs until about 100 Job Points. When a ring is down: <a href="#gear">Domain Invasion</a> for the Adhemar head if it is up, else one Walk of Echoes clear for Khandroma, else <a href="#ambuscade">Ambuscade Very Easy</a>. Then back to Yztargs. Trust points: INT is 23/60. Hold the 1 point. The next rank costs 3.</p>
           </div>
           <div class="spend-item">
             <div class="row hi"><span>Next</span><b>after ~100 JP</b></div>
             <p>One Limit burst: Dagger 8/8, Crit 5/5, DEX 5/15, Triple Attack 5/5. HP stays 8/15. Then Capacity Points again.</p>
-            <p>Then Shockmaw (Beitetsu ×5), Omen for Anu Torque, Abyssea – Altepa for Epona's Ring, and Dynamis – Bastok. Hand +1 chit and the back voucher wait for a later job. Leave thread, dust, and sap off Toutatis. Resin is the open cape line (five resin, 7,500 hallmarks) and can wait.</p>
+            <p>Then, still on that row: Omen for Anu Torque (one card run), Shockmaw (Beitetsu ×5), one Dynamis – Bastok clear, and one Abyssea – Altepa trip for Epona's Ring. Sheol A is a look when you want it. Sheol Gaol waits for three jobs at 99.</p>
+            <p>Leave the 129 row: Intense Ambuscade, Reisenjima, Sinister Reign, Divergence, Sortie, Vagary, Limbus, and Delve. Alluvion Skirmish and Reives wait with them. Adoulin stays on Clear Skies until you want the Sortie door. Hand +1 chit and the back voucher wait for a later job. Leave thread, dust, and sap off Toutatis. Resin can wait (five resin, 7,500 hallmarks).</p>
             <p>Town: copper vouchers → sparks at Rolandienne → <a href="#buy">Acheron Shields</a>. Weekly spark exchange resets Sunday 11:00 a.m. Eastern.</p>
           </div>
         </div>
@@ -649,14 +521,14 @@
             <div class="n">1</div>
             <div>
               <strong>Very Easy</strong>
-              <span>Only when Domain Invasion is down and you are not in a Walk of Echoes clear. Volume Two Mantids or Volume One Moogles, for hallmarks or gil. The monthly hallmark total can wait.</span>
+              <span>Only when Domain Invasion is down and you are not in a Walk of Echoes clear. Volume Two Mantids or Volume One Moogles, for hallmarks or gil. Stay off Intense. The monthly hallmark total can wait.</span>
             </div>
           </div>
           <div class="act">
             <div class="n">2</div>
             <div>
               <strong>After the Job Point block</strong>
-              <span><a href="https://www.bg-wiki.com/ffxi/Shockmaw" target="_blank" rel="noreferrer">Shockmaw</a> is the next pulse (Annealed Lance / Beitetsu ×5). Matter ×10 is two later weapons. Each one still needs a pulse.</span>
+              <span><a href="https://www.bg-wiki.com/ffxi/Shockmaw" target="_blank" rel="noreferrer">Shockmaw</a> is the Zi'Tah step (Annealed Lance / Beitetsu ×5). Ru'Aun and Reisenjima wait. Matter ×10 is two later weapons. Each one still needs a pulse.</span>
             </div>
           </div>
           <div class="act">
@@ -963,31 +835,31 @@
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Category:Escha" target="_blank" rel="noreferrer">Geas Fete</a></td>
                 <td class="current">after ~100 JP</td>
-                <td class="onward"><a href="https://www.bg-wiki.com/ffxi/Shockmaw" target="_blank" rel="noreferrer">Shockmaw</a> is the next pulse (Annealed Lance / Beitetsu ×5).</td>
+                <td class="onward"><a href="https://www.bg-wiki.com/ffxi/Shockmaw" target="_blank" rel="noreferrer">Shockmaw</a> after the Job Point block (Annealed Lance / Beitetsu ×5). Ru'Aun and Reisenjima wait.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Ambuscade" target="_blank" rel="noreferrer">Ambuscade</a></td>
-                <td class="current">Open</td>
-                <td class="onward">Very Easy is the fallback when Domain Invasion is down and you are not in a Walk of Echoes clear. Volume Two Mantids or Volume One Moogles.</td>
+                <td class="current">Fallback</td>
+                <td class="onward">Very Easy when Domain Invasion is down and you are not in a Walk of Echoes clear. Volume Two Mantids or Volume One Moogles. Stay off Intense.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Omen" target="_blank" rel="noreferrer">Omen</a></td>
-                <td class="current">Open</td>
-                <td class="onward"><a href="https://www.bg-wiki.com/ffxi/Glassy_Craver" target="_blank" rel="noreferrer">Glassy Craver</a> for <a href="https://www.bg-wiki.com/ffxi/Anu_Torque" target="_blank" rel="noreferrer">Anu Torque</a>. Solo with trusts. After the Job Point push.</td>
+                <td class="current">after ~100 JP</td>
+                <td class="onward">One card run. <a href="https://www.bg-wiki.com/ffxi/Glassy_Craver" target="_blank" rel="noreferrer">Glassy Craver</a> for <a href="https://www.bg-wiki.com/ffxi/Anu_Torque" target="_blank" rel="noreferrer">Anu Torque</a>. Solo with trusts.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Abyssea" target="_blank" rel="noreferrer">Abyssea</a></td>
-                <td class="current">Open</td>
-                <td class="onward"><a href="https://www.bg-wiki.com/ffxi/Epona%27s_Ring" target="_blank" rel="noreferrer">Epona's Ring</a> from Rani in Abyssea – Altepa. Replaces Vehemence. After the Job Point push.</td>
+                <td class="current">one trip</td>
+                <td class="onward"><a href="https://www.bg-wiki.com/ffxi/Epona%27s_Ring" target="_blank" rel="noreferrer">Epona's Ring</a> from Rani in Abyssea – Altepa, after the Job Point block. Replaces Vehemence.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Odyssey" target="_blank" rel="noreferrer">Odyssey</a></td>
-                <td class="current">Sheol A ready</td>
-                <td class="onward">Start from Rabao. Sheol A takes one person and trusts. <a href="https://www.bg-wiki.com/ffxi/Nyame" target="_blank" rel="noreferrer">Nyame</a> is Sheol Gaol, and that wants three jobs at 99.</td>
+                <td class="current">Sheol A</td>
+                <td class="onward">A look after the Job Point block. Start from Rabao. Sheol A takes one person and trusts. <a href="https://www.bg-wiki.com/ffxi/Nyame" target="_blank" rel="noreferrer">Nyame</a> is Sheol Gaol, and that waits for three jobs at 99.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Voidwatch" target="_blank" rel="noreferrer">Voidwatch</a></td>
-                <td class="current">Started</td>
+                <td class="current">later</td>
                 <td class="onward">Later. It is not the Thief upgrade path.</td>
               </tr>
               <tr>
@@ -997,13 +869,13 @@
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Dynamis" target="_blank" rel="noreferrer">Dynamis</a></td>
-                <td class="current">Open · San d'Oria clear</td>
-                <td class="onward">Bastok → Windurst → Jeuno for THF Assassin's pieces. Prismatic Hourglass (50,000 gil from a stronghold Goblin) + Vial of Shrouded Sand. Click Trail Markings. Trusts: <code>//tru dyna</code>.</td>
+                <td class="current">one Bastok</td>
+                <td class="onward">One Bastok clear after the Job Point block, for the Assassin's vest. Prismatic Hourglass (50,000 gil) + Vial of Shrouded Sand. Click Trail Markings. Trusts: <code>//tru dyna</code>. Windurst and Jeuno wait.</td>
               </tr>
               <tr>
                 <td><a href="https://www.bg-wiki.com/ffxi/Dynamis_-_Divergence" target="_blank" rel="noreferrer">Divergence</a></td>
-                <td class="current">Open</td>
-                <td class="onward">Unlocked. Farm cards/medals (THF Steal helps). Visit each zone on THF to unlock <a href="https://www.bg-wiki.com/ffxi/Plunderer%27s_Attire_Set" target="_blank" rel="noreferrer">Plunderer's</a> Relic +2 at Aurix after you have base Relic 119. Shared instances cover Wave 1–2 solo/small group. <a href="https://www.bg-wiki.com/ffxi/Malignance" target="_blank" rel="noreferrer">Malignance</a> is Lilith HTMB, not Divergence. Keep JP / Adhemar ahead of heavy Relic farming.</td>
+                <td class="current">later</td>
+                <td class="onward">Past the content-level 129 line. One Bastok clear comes first. <a href="https://www.bg-wiki.com/ffxi/Malignance" target="_blank" rel="noreferrer">Malignance</a> is Lilith HTMB, not Divergence.</td>
               </tr>
             </tbody>
           </table>
@@ -1225,16 +1097,35 @@
   <a class="to-top" href="#top" aria-label="Back to top">Top</a>
   <script>
     (function () {
-      var btn = document.querySelector(".to-top");
-      if (!btn) return;
-      var toggle = function () {
-        btn.classList.toggle("is-visible", window.scrollY > 320);
-      };
-      toggle();
-      window.addEventListener("scroll", toggle, { passive: true });
+      var top = document.querySelector(".to-top");
+      if (top) {
+        var showTop = function () {
+          top.classList.toggle("is-visible", window.scrollY > 180);
+        };
+        showTop();
+        window.addEventListener("scroll", showTop, { passive: true });
+      }
       document.querySelectorAll("summary.win-bar a").forEach(function (a) {
         a.addEventListener("click", function (e) { e.stopPropagation(); });
       });
+
+      var themeBtn = document.getElementById("theme-toggle");
+      var applyTheme = function (theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        if (!themeBtn) return;
+        var next = theme === "light" ? "dark" : "light";
+        themeBtn.textContent = next === "light" ? "Light" : "Dark";
+        themeBtn.setAttribute("aria-label", "Switch to " + next + " mode");
+      };
+      applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+          var next = current === "light" ? "dark" : "light";
+          try { localStorage.setItem("cheeseplate-theme", next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
     })();
   </script>
 </body>
