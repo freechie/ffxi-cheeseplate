@@ -26,6 +26,8 @@ lua load screenfit
 lua load scenepace
 lua load wardrobedump
 lua load bagsort
+// Stops the model flash when GearSwap swaps gear. THF sends: du blinking self always on
+lua load DressUp
 
 // Minimap after EquipViewer so FFXIDB draws on top.
 wait 2; unload FFXIDB; wait 0.2; load FFXIDB
