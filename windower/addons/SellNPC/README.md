@@ -36,4 +36,4 @@ An item is kept on the list only if:
 - It is not in the explicit exclude set (crystals, seals, seeds, cooking staples, etc.)
 - SellNPC can NPC-sell it (`No NPC Sale` items never queue)
 
-Keep `//sellnpc powder`, `//sellnpc shield`, and `//sellnpc ore` separate when you want those stacks.
+Prize powder is on `junk`. `//sellnpc powder` still queues it alone. Keep `//sellnpc shield` and `//sellnpc ore` off `junk`.

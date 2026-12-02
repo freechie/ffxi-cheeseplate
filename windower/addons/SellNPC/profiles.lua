@@ -22,7 +22,7 @@ local profiles = {}
 --   furniture, gear (except Voay -1 trash), yggrete, abjurations,
 --   Velkk mask and necklace (those sell on the AH),
 --   testimonies, gardening seeds/cuttings, cooking staples (honey/vanilla/etc.),
---   smithing ores kept in profiles['ore'], prize powder (profiles['powder']),
+--   smithing ores kept in profiles['ore'],
 --   Acheron Shield (profiles['shield']).
 profiles['junk'] = S{
     -- Ivaar upstream
@@ -127,6 +127,7 @@ profiles['junk'] = S{
     'mushrm. locust',
     'pebble',
     'porxie wing',
+    'prize powder',
     'pugil scales',
     'ramuite',
     'revival root',
